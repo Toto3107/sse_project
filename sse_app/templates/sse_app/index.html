@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Django SSE Demo</title>
+</head>
+<body>
+    <h1>Real time logs docker </h1>
+    <pre id="log"></pre>
+
+    <script>
+        const log = document.getElementById("log");
+        const eventSource = new EventSource("/stream/");
+
+        eventSource.onmessage = function(event) {
+            log.innerText += event.data + "\n";
+        };
+
+        eventSource.addEventListener("end", () => {
+            log.innerText += "\n[Stream closed]";
+            eventSource.close();
+        });
+
+        eventSource.onerror = function(e) {
+            log.innerText += "\n[Error occurred]";
+            eventSource.close();
+        };
+    </script>
+</body>
+</html>

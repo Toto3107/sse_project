@@ -1,0 +1,9 @@
+.venv
+.evnv
+venv/
+env/
+evnv/
+ENV/
+.venv/
+.evnv/
+.ENV/

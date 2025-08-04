@@ -22,6 +22,9 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('', views.index, name='index'),
     path('stream/', views.stream, name='stream'), 
+    path('api/containers/', views.list_containers),
+    path('stream/<str:container_name>/', views.stream_container_logs),
+
 ]
 
 

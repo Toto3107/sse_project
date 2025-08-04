@@ -1,29 +1,68 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Django SSE Demo</title>
+  <title>Docker Log Viewer</title>
 </head>
 <body>
-    <h1>Real time logs docker </h1>
-    <pre id="log"></pre>
+  <h2>log view</h2>
 
-    <script>
-        const log = document.getElementById("log");
-        const eventSource = new EventSource("/stream/");
+  <label for="containerSelect">Choose Container:</label>
+  <select id="containerSelect"></select>
+<div id="containerInfo" style="margin-top: 10px; font-family: monospace;"></div>
 
-        eventSource.onmessage = function(event) {
-            log.innerText += event.data + "\n";
-        };
+  <pre id="output" style="background:#0b6bac;color:rgb(240, 235, 235);padding:10px; height:300px; overflow-y:scroll;"></pre>
 
-        eventSource.addEventListener("end", () => {
-            log.innerText += "\n[Stream closed]";
-            eventSource.close();
-        });
+  <script>
+    const output = document.getElementById("output");
+    const containerSelect = document.getElementById("containerSelect");
+    let eventSource = null;
 
-        eventSource.onerror = function(e) {
-            log.innerText += "\n[Error occurred]";
-            eventSource.close();
-        };
-    </script>
+    
+    let containers = [];
+
+fetch('/api/containers/')
+  .then(res => res.json())
+  .then(data => {
+    containers = data.containers;
+    containers.forEach(container => {
+      const option = document.createElement("option");
+      option.value = container.name;
+      option.textContent = container.name;
+      containerSelect.appendChild(option);
+    });
+
+    if (containers.length > 0) {
+      containerSelect.value = containers[0].name;
+      showContainerInfo(containers[0].name);
+      startStream(containers[0].name);
+    }
+  });
+
+containerSelect.addEventListener("change", () => {
+  if (eventSource) eventSource.close();
+  output.innerText = "";
+  const selected = containerSelect.value;
+  showContainerInfo(selected);
+  startStream(selected);
+});
+
+// Show container info
+function showContainerInfo(name) {
+  const container = containers.find(c => c.name === name);
+  if (!container) return;
+
+  const info = `
+ ID:       ${container.id}
+ Name:     ${container.name}
+Image:    ${container.image}
+ Status:   ${container.status}
+Ports:    ${JSON.stringify(container.ports)}
+ Created:  ${new Date(container.created).toLocaleString()}
+`;
+
+  document.getElementById("containerInfo").innerText = info;
+}
+
+  </script>
 </body>
 </html>

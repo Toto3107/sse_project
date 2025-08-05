@@ -24,6 +24,8 @@ urlpatterns = [
     path('stream/', views.stream, name='stream'), 
     path('api/containers/', views.list_containers),
     path('stream/<str:container_name>/', views.stream_container_logs),
+    
+    path('api/logs/', views.get_container_logs),  # Dynamic logs fetcher for Postman
 
 ]
 
